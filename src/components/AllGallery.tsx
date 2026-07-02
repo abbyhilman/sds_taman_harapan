@@ -7,11 +7,8 @@ import VideoLightbox from "../ui/VideoLightbox";
 import SocialMediaLightbox from "../ui/SocialMediaLightbox";
 import NewsShimmer from "./NewsShimeer";
 import {
-  fetchTiktokThumbnail,
-  getSocialEmbedHtml,
-  getSocialFallbackThumbnail,
-  getSocialStaticFallbackCover,
-  type SocialMediaSource,
+  fetchSocialPostsFromApi,
+  type GalleryApiItem,
 } from "../utils/socialMedia";
 
 interface PhotoItem {
@@ -37,14 +34,18 @@ interface VideoItem {
 
 interface SocialMediaPost {
   id: string;
-  source: SocialMediaSource;
-  post_url: string;
-  embed_code: string | null;
-  thumbnail_url: string | null;
+  platform: "instagram" | "tiktok";
   caption: string | null;
-  display_order: number;
-  is_active: boolean;
-  created_at?: string;
+  mediaUrl: string;
+  thumbnailUrl: string | null;
+  permalink: string | null;
+  likeCount: number;
+  commentCount: number;
+  viewCount: number;
+  isFeatured: boolean;
+  publishedAt: string;
+  scrapedAt: string;
+  tags: any[];
 }
 
 type GalleryItem =
@@ -60,7 +61,6 @@ const AllGallery: React.FC = () => {
   const [selectedItem, setSelectedItem] = useState<PhotoItem | VideoItem | null>(null);
   const [selectedSocialPost, setSelectedSocialPost] = useState<SocialMediaPost | null>(null);
   const [videoThumbnails, setVideoThumbnails] = useState<Record<string, string>>({});
-  const [socialThumbnails, setSocialThumbnails] = useState<Record<string, string>>({});
 
   const getVideoThumbnail = (video: VideoItem) => {
     return video.thumbnail_url || videoThumbnails[video.id] || undefined;
@@ -103,14 +103,9 @@ const AllGallery: React.FC = () => {
     const fetchGallery = async () => {
       setLoading(true);
       try {
-        const [photosResult, videosResult, socialResult] = await Promise.all([
+        const [photosResult, videosResult] = await Promise.all([
           supabase.from("gallery_photos").select("*").order("order_position", { ascending: true }),
           supabase.from("gallery_videos").select("*").order("order_position", { ascending: true }),
-          supabase
-            .from("social_media_posts")
-            .select("*")
-            .eq("is_active", true)
-            .order("display_order", { ascending: true }),
         ]);
 
         if (photosResult.error) throw photosResult.error;
@@ -118,8 +113,10 @@ const AllGallery: React.FC = () => {
 
         setPhotos(photosResult.data || []);
         setVideos(videosResult.data || []);
-        setSocialPosts(socialResult.error ? [] : socialResult.data || []);
         videosResult.data?.forEach((video) => generateVideoThumbnail(video));
+
+        const socialItems = await fetchSocialPostsFromApi();
+        setSocialPosts(socialItems);
       } catch (err) {
         const error = err as Error;
         toast({
@@ -134,17 +131,6 @@ const AllGallery: React.FC = () => {
 
     fetchGallery();
   }, []);
-
-  useEffect(() => {
-    socialPosts
-      .filter((post) => post.source === "tiktok" && !getSocialFallbackThumbnail(post) && !socialThumbnails[post.id])
-      .forEach((post) => {
-        fetchTiktokThumbnail(post.post_url).then((thumbnail) => {
-          if (!thumbnail) return;
-          setSocialThumbnails((prev) => ({ ...prev, [post.id]: thumbnail }));
-        });
-      });
-  }, [socialPosts, socialThumbnails]);
 
   const galleryItems: GalleryItem[] = [
     ...photos.map((photo) => ({
@@ -164,8 +150,8 @@ const AllGallery: React.FC = () => {
     ...socialPosts.map((post) => ({
       type: "social" as const,
       id: post.id,
-      order: post.display_order,
-      createdAt: post.created_at || "",
+      order: 999,
+      createdAt: post.publishedAt || "",
       item: post,
     })),
   ].sort((a, b) => a.order - b.order || b.createdAt.localeCompare(a.createdAt));
@@ -259,9 +245,7 @@ const AllGallery: React.FC = () => {
               }
 
               const post = galleryItem.item;
-              const originalThumbnail = getSocialFallbackThumbnail(post) || socialThumbnails[post.id];
-              const fallbackCover = getSocialStaticFallbackCover(post);
-              const thumbnailSrc = originalThumbnail || fallbackCover;
+              const thumbnailSrc = post.thumbnailUrl || post.mediaUrl;
 
               return (
                 <div
@@ -277,10 +261,6 @@ const AllGallery: React.FC = () => {
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         loading="lazy"
                         onError={(event) => {
-                          if (fallbackCover && event.currentTarget.src !== new URL(fallbackCover, window.location.origin).href) {
-                            event.currentTarget.src = fallbackCover;
-                            return;
-                          }
                           event.currentTarget.style.display = "none";
                         }}
                       />
@@ -288,10 +268,10 @@ const AllGallery: React.FC = () => {
                     <div className="absolute top-4 left-4">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-medium text-white ${
-                          post.source === "instagram" ? "bg-pink-500" : "bg-gray-800"
+                          post.platform === "instagram" ? "bg-pink-500" : "bg-gray-800"
                         }`}
                       >
-                        {post.source === "instagram" ? "Instagram" : "TikTok"}
+                        {post.platform === "instagram" ? "Instagram" : "TikTok"}
                       </span>
                     </div>
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
@@ -331,9 +311,11 @@ const AllGallery: React.FC = () => {
       )}
       {selectedSocialPost && (
         <SocialMediaLightbox
-          source={selectedSocialPost.source}
-          embedHtml={getSocialEmbedHtml(selectedSocialPost)}
+          source={selectedSocialPost.platform}
+          mediaUrl={selectedSocialPost.mediaUrl}
+          thumbnailUrl={selectedSocialPost.thumbnailUrl}
           caption={selectedSocialPost.caption || undefined}
+          permalink={selectedSocialPost.permalink || undefined}
           onClose={() => setSelectedSocialPost(null)}
         />
       )}

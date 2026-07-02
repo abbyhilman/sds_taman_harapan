@@ -1,19 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ZoomIn } from 'lucide-react';
-import { processSocialEmbeds } from '../utils/socialMedia';
+import { X, ExternalLink } from 'lucide-react';
 
 interface SocialMediaLightboxProps {
   source: 'instagram' | 'tiktok';
-  embedHtml: string;
+  mediaUrl: string;
+  thumbnailUrl?: string | null;
   caption?: string;
+  permalink?: string;
   onClose: () => void;
 }
 
-export default function SocialMediaLightbox({ source, embedHtml, caption, onClose }: SocialMediaLightboxProps) {
+export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, caption, permalink, onClose }: SocialMediaLightboxProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLParagraphElement>(null);
+
+  const imgSrc = thumbnailUrl || mediaUrl;
 
   useEffect(() => {
     const overlay = overlayRef.current;
@@ -48,10 +51,6 @@ export default function SocialMediaLightbox({ source, embedHtml, caption, onClos
 
     return () => cancelAnimationFrame(raf);
   }, []);
-
-  useEffect(() => {
-    processSocialEmbeds();
-  }, [embedHtml]);
 
   const handleClose = () => {
     const overlay = overlayRef.current;
@@ -89,7 +88,7 @@ export default function SocialMediaLightbox({ source, embedHtml, caption, onClos
     <div
       ref={overlayRef}
       onClick={handleClose}
-      className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center bg-slate-950/85 px-3 py-4 sm:px-6 sm:py-8"
+      className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center bg-slate-950/80 px-3 py-4 sm:px-6 sm:py-8"
       role="dialog"
       aria-modal="true"
       aria-label={caption || `${source === 'instagram' ? 'Instagram' : 'TikTok'} post`}
@@ -110,24 +109,38 @@ export default function SocialMediaLightbox({ source, embedHtml, caption, onClos
         </button>
 
         <div className="flex max-h-full w-full flex-1 items-center justify-center overflow-hidden rounded-2xl">
-          <div
-            className="flex max-h-[calc(100vh-7rem)] min-h-[70vh] w-full max-w-3xl items-start justify-center overflow-y-auto rounded-2xl bg-white p-3 shadow-2xl shadow-black/60 sm:p-5"
-            dangerouslySetInnerHTML={{ __html: embedHtml }}
+          <img
+            src={imgSrc}
+            alt={caption || 'Social media post'}
+            className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
+            draggable={false}
           />
         </div>
 
-        {caption && (
-          <p
-            ref={captionRef}
-            className="mt-3 max-w-3xl rounded-full bg-black/35 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-md"
-            style={{ opacity: 0, transform: 'translateY(10px)' }}
-          >
-            {caption}
-          </p>
-        )}
+        <div className="mt-3 flex flex-col items-center gap-2">
+          {caption && (
+            <p
+              ref={captionRef}
+              className="max-w-3xl rounded-full bg-black/35 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-md"
+              style={{ opacity: 0, transform: 'translateY(10px)' }}
+            >
+              {caption}
+            </p>
+          )}
+          {permalink && (
+            <a
+              href={permalink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-black/35 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:bg-black/50 transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Lihat di {source === 'instagram' ? 'Instagram' : 'TikTok'}
+            </a>
+          )}
+        </div>
 
         <div className="pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/35 px-3 py-1.5 text-xs text-white/70 backdrop-blur-sm sm:flex">
-          <ZoomIn className="h-3.5 w-3.5" />
           <span>ESC atau klik luar untuk menutup</span>
         </div>
       </div>

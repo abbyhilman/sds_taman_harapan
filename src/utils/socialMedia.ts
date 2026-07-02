@@ -7,6 +7,89 @@ export interface SocialMediaPostLike {
   thumbnail_url?: string | null;
 }
 
+// Interface untuk API eksternal (gallery-api-umber.vercel.app)
+export interface GalleryApiItem {
+  id: string;
+  platform: "instagram" | "tiktok";
+  externalId: string;
+  caption: string | null;
+  mediaUrl: string;
+  thumbnailUrl: string | null;
+  mediaType: string;
+  permalink: string | null;
+  likeCount: number;
+  commentCount: number;
+  viewCount: number;
+  isFeatured: boolean;
+  publishedAt: string;
+  scrapedAt: string;
+  tags: any[];
+}
+
+export interface GalleryApiResponse {
+  success: boolean;
+  data: {
+    school: {
+      id: string;
+      name: string;
+      slug: string;
+      logoUrl: string | null;
+    };
+    items: GalleryApiItem[];
+    embedSetting: any;
+  };
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+// Konstanta untuk API eksternal
+const GALLERY_API_BASE_URL = "https://gallery-api-umber.vercel.app";
+const GALLERY_API_SLUG = "sds-taman-harapan";
+
+/**
+ * Fetch social media posts dari API eksternal (gallery-api-umber.vercel.app)
+ */
+export async function fetchSocialPostsFromApi(): Promise<GalleryApiItem[]> {
+  try {
+    const response = await fetch(
+      `${GALLERY_API_BASE_URL}/api/gallery/${GALLERY_API_SLUG}?limit=50`
+    );
+    
+    if (!response.ok) {
+      console.error("Failed to fetch social posts from API:", response.status);
+      return [];
+    }
+    
+    const data: GalleryApiResponse = await response.json();
+    
+    if (!data.success || !data.data?.items) {
+      console.error("Invalid API response structure");
+      return [];
+    }
+    
+    return data.data.items;
+  } catch (error) {
+    console.error("Error fetching social posts from API:", error);
+    return [];
+  }
+}
+
+/**
+ * Konversi GalleryApiItem ke format yang kompatibel dengan komponen lama
+ */
+export function mapApiItemToSocialPost(item: GalleryApiItem): SocialMediaPostLike {
+  return {
+    source: item.platform,
+    post_url: item.permalink || "",
+    embed_code: null,
+    thumbnail_url: item.thumbnailUrl || item.mediaUrl,
+  };
+}
+
 declare global {
   interface Window {
     instgrm?: {
