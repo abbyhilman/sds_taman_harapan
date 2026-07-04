@@ -192,9 +192,10 @@ const Gallery: React.FC = () => {
   };
   
   const displayedPhotos = photos.slice(0, 4);
+  const displayedSocialPosts = socialPosts.slice(0, 2);
   const galleryPreviewItems = [
     ...displayedPhotos.map((photo) => ({ type: "photo" as const, item: photo })),
-    ...socialPosts.map((post) => ({ type: "social" as const, item: post })),
+    ...displayedSocialPosts.map((post) => ({ type: "social" as const, item: post })),
   ];
 
   const containerVariants = {
