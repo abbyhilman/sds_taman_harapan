@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -68,6 +68,10 @@ export default function PublicPPDBPage() {
   const [notice, setNotice] = useState<Notice | null>(null);
 
   const currentYear = useMemo(() => new Date().getFullYear(), []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0 });
+  }, []);
 
   const updateForm = (key: keyof PublicPPDBForm, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));

@@ -6,16 +6,18 @@ interface SocialMediaLightboxProps {
   source: 'instagram' | 'tiktok';
   mediaUrl: string;
   thumbnailUrl?: string | null;
+  mediaType?: 'image' | 'video';
   caption?: string;
   permalink?: string;
   onClose: () => void;
 }
 
-export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, caption, permalink, onClose }: SocialMediaLightboxProps) {
+export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, mediaType, caption, permalink, onClose }: SocialMediaLightboxProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLParagraphElement>(null);
 
+  const isVideo = mediaType === 'video';
   const imgSrc = thumbnailUrl || mediaUrl;
 
   useEffect(() => {
@@ -109,12 +111,24 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, ca
         </button>
 
         <div className="flex max-h-full w-full flex-1 items-center justify-center overflow-hidden rounded-2xl">
-          <img
-            src={imgSrc}
-            alt={caption || 'Social media post'}
-            className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
-            draggable={false}
-          />
+          {isVideo ? (
+            <video
+              src={mediaUrl}
+              poster={thumbnailUrl || undefined}
+              controls
+              autoPlay
+              muted
+              playsInline
+              className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
+            />
+          ) : (
+            <img
+              src={imgSrc}
+              alt={caption || 'Social media post'}
+              className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
+              draggable={false}
+            />
+          )}
         </div>
 
         <div className="mt-3 flex flex-col items-center gap-2">

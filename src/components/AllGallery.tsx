@@ -38,6 +38,7 @@ interface SocialMediaPost {
   caption: string | null;
   mediaUrl: string;
   thumbnailUrl: string | null;
+  mediaType: "image" | "video";
   permalink: string | null;
   likeCount: number;
   commentCount: number;
@@ -282,10 +283,20 @@ const AllGallery: React.FC = () => {
                     </div>
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                       <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium text-gray-900 flex items-center gap-2">
-                        Lihat Postingan
+                        {post.mediaType === "video" ? "Play Video" : "Lihat Postingan"}
                         <ExternalLink className="h-4 w-4" />
                       </span>
                     </div>
+                    {/* Play icon for video */}
+                    {post.mediaType === "video" && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
+                          <svg className="h-7 w-7 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        </div>
+                      </div>
+                    )}
                   </div>
                   {post.caption && (
                     <div className="p-3">
@@ -320,6 +331,7 @@ const AllGallery: React.FC = () => {
           source={selectedSocialPost.platform}
           mediaUrl={selectedSocialPost.mediaUrl}
           thumbnailUrl={selectedSocialPost.thumbnailUrl}
+          mediaType={selectedSocialPost.mediaType}
           caption={selectedSocialPost.caption || undefined}
           permalink={selectedSocialPost.permalink || undefined}
           onClose={() => setSelectedSocialPost(null)}
