@@ -115,8 +115,14 @@ const AllGallery: React.FC = () => {
         setVideos(videosResult.data || []);
         videosResult.data?.forEach((video) => generateVideoThumbnail(video));
 
-        const socialItems = await fetchSocialPostsFromApi();
-        setSocialPosts(socialItems);
+      const socialItems = await fetchSocialPostsFromApi();
+      setSocialPosts(socialItems);
+      
+      if (socialItems.length === 0) {
+        console.warn('⚠️ No social media posts found from API');
+      } else {
+        console.log(`✅ Loaded ${socialItems.length} social media posts`);
+      }
       } catch (err) {
         const error = err as Error;
         toast({

@@ -153,8 +153,20 @@ const Gallery: React.FC = () => {
     try {
       const items = await fetchSocialPostsFromApi();
       setSocialPosts(items);
+      
+      // Log untuk debugging
+      if (items.length === 0) {
+        console.warn('⚠️ No social media posts found from API');
+      } else {
+        console.log(`✅ Loaded ${items.length} social media posts`);
+      }
     } catch (err) {
-      console.warn("Failed to fetch social media posts:", err);
+      console.error('❌ Failed to fetch social media posts:', err);
+      toast({
+        title: 'Gagal memuat postingan',
+        description: 'Tidak dapat memuat postingan dari media sosial. Periksa koneksi Anda.',
+        variant: 'destructive',
+      });
     }
   };
 
