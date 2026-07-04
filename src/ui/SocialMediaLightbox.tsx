@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ExternalLink } from 'lucide-react';
+import { X, ExternalLink, Play } from 'lucide-react';
 
 interface SocialMediaLightboxProps {
   source: 'instagram' | 'tiktok';
@@ -12,13 +12,27 @@ interface SocialMediaLightboxProps {
   onClose: () => void;
 }
 
+// Transform Cloudinary .mov URL to .mp4 for browser compatibility
+function getPlayableVideoUrl(url: string): string {
+  if (!url) return url;
+  // Cloudinary URL transformation: insert f_mp4,q_auto before /v{version}/
+  // Example: .../video/upload/v123/.../file.mov -> .../video/upload/f_mp4,q_auto/v123/.../file.mp4
+  return url
+    .replace(/\/video\/upload\/(v\d+)\//, '/video/upload/f_mp4,q_auto/$1/')
+    .replace(/\.mov(\?|$)/, '.mp4$1');
+}
+
 export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, mediaType, caption, permalink, onClose }: SocialMediaLightboxProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLParagraphElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const isVideo = mediaType === 'video';
   const imgSrc = thumbnailUrl || mediaUrl;
+  const videoSrc = isVideo ? getPlayableVideoUrl(mediaUrl) : '';
+  const [videoError, setVideoError] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     const overlay = overlayRef.current;
@@ -112,15 +126,63 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
 
         <div className="flex max-h-full w-full flex-1 items-center justify-center overflow-hidden rounded-2xl">
           {isVideo ? (
-            <video
-              src={mediaUrl}
-              poster={thumbnailUrl || undefined}
-              controls
-              autoPlay
-              muted
-              playsInline
-              className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
-            />
+            <div className="relative w-full h-full flex items-center justify-center">
+              {videoError ? (
+                // Fallback: show thumbnail with play button + error message
+                <div className="relative w-full h-full flex items-center justify-center">
+                  <img
+                    src={thumbnailUrl || imgSrc}
+                    alt={caption || 'Video thumbnail'}
+                    className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
+                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 rounded-2xl">
+                    <div className="bg-red-500 text-white px-4 py-2 rounded-lg mb-2">
+                      Video tidak dapat diputar
+                    </div>
+                    <a
+                      href={permalink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium text-gray-900 hover:bg-white transition-colors"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      Buka di {source === 'instagram' ? 'Instagram' : 'TikTok'}
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                // Normal video player
+                <>
+                  <video
+                    ref={videoRef}
+                    src={videoSrc}
+                    poster={thumbnailUrl || undefined}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    crossOrigin="anonymous"
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onError={(e) => {
+                      console.error('Video load error:', e);
+                      setVideoError(true);
+                    }}
+                    className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
+                  />
+                  {/* Play button overlay - shown when video is paused */}
+                  {!isPlaying && !videoError && (
+                    <button
+                      onClick={() => videoRef.current?.play()}
+                      className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-2xl group hover:bg-black/30 transition-colors"
+                    >
+                      <div className="w-20 h-20 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition-transform shadow-2xl">
+                        <Play className="w-10 h-10 text-gray-900 ml-1" fill="currentColor" />
+                      </div>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           ) : (
             <img
               src={imgSrc}

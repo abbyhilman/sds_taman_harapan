@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { toast } from "../ui/toas";
 import ImageLightbox from "../ui/ImageLightbox";
@@ -252,7 +252,8 @@ const AllGallery: React.FC = () => {
               }
 
               const post = galleryItem.item;
-              const thumbnailSrc = post.thumbnailUrl || post.mediaUrl;
+              // For videos, always use thumbnailUrl (mediaUrl is .mov which can't display in <img>)
+              const thumbnailSrc = post.thumbnailUrl || (post.mediaType !== "video" ? post.mediaUrl : "");
 
               return (
                 <div
@@ -271,7 +272,12 @@ const AllGallery: React.FC = () => {
                           event.currentTarget.style.display = "none";
                         }}
                       />
-                    ) : null}
+                    ) : (
+                      // Fallback for videos without thumbnail
+                      <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                        <Play className="h-12 w-12 text-white/60" fill="currentColor" />
+                      </div>
+                    )}
                     <div className="absolute top-4 left-4">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-medium text-white ${

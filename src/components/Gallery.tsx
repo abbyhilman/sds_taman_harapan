@@ -7,7 +7,7 @@ import ImageLightbox from "../ui/ImageLightbox";
 import VideoLightbox from "../ui/VideoLightbox";
 import SocialMediaLightbox from "../ui/SocialMediaLightbox";
 import { motion, useInView } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 import {
   fetchSocialPostsFromApi,
   type GalleryApiItem,
@@ -334,7 +334,8 @@ const Gallery: React.FC = () => {
                   }
 
                   const post = galleryItem.item;
-                  const thumbnailSrc = post.thumbnailUrl || post.mediaUrl;
+                  // For videos, always use thumbnailUrl (mediaUrl is .mov which can't display in <img>)
+                  const thumbnailSrc = post.thumbnailUrl || (post.mediaType !== "video" ? post.mediaUrl : "");
 
                   return (
                     <motion.div
@@ -354,7 +355,12 @@ const Gallery: React.FC = () => {
                               e.currentTarget.style.display = "none";
                             }}
                           />
-                        ) : null}
+                        ) : (
+                          // Fallback for videos without thumbnail
+                          <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                            <Play className="h-12 w-12 text-white/60" fill="currentColor" />
+                          </div>
+                        )}
                         <div className="absolute top-4 left-4">
                           <span className={`px-3 py-1 rounded-full text-xs font-medium text-white ${post.platform === "instagram" ? "bg-pink-500" : "bg-gray-800"}`}>
                             {post.platform === "instagram" ? "Instagram" : "TikTok"}
