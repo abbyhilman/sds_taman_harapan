@@ -33,6 +33,7 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
   const videoSrc = isVideo ? getPlayableVideoUrl(mediaUrl) : '';
   const [videoError, setVideoError] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
 
   useEffect(() => {
     const overlay = overlayRef.current;
@@ -155,21 +156,36 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
                 <>
                   <video
                     ref={videoRef}
-                    src={videoSrc}
                     poster={thumbnailUrl || undefined}
                     controls
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     onPlay={() => setIsPlaying(true)}
+                    onPlaying={() => {
+                      setIsPlaying(true);
+                      setIsBuffering(false);
+                    }}
+                    onWaiting={() => setIsBuffering(true)}
                     onPause={() => setIsPlaying(false)}
+                    onSeeked={() => setIsBuffering(false)}
+                    onCanPlay={() => setIsBuffering(false)}
                     onError={(e) => {
                       console.error('Video load error:', e);
                       setVideoError(true);
                     }}
                     className="max-h-[calc(100vh-7rem)] max-w-full rounded-2xl object-contain shadow-2xl shadow-black/60"
-                  />
-                  {/* Play button overlay - shown when video is paused */}
-                  {!isPlaying && !videoError && (
+                  >
+                    <source src={videoSrc} type="video/mp4" />
+                    <source src={mediaUrl} type="video/quicktime" />
+                  </video>
+                  {/* Buffering Loading Indicator */}
+                  {isBuffering && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/30 rounded-2xl pointer-events-none">
+                      <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/25 border-t-white"></div>
+                    </div>
+                  )}
+                  {/* Play button overlay - shown when video is paused and not buffering */}
+                  {!isPlaying && !videoError && !isBuffering && (
                     <button
                       onClick={() => videoRef.current?.play()}
                       className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-2xl group hover:bg-black/30 transition-colors"
