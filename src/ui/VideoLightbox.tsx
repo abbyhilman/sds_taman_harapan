@@ -19,15 +19,13 @@ export default function VideoLightbox({ src, title, poster, onClose }: VideoLigh
     if (!overlay || !panel) return;
 
     overlay.style.opacity = '0';
-    overlay.style.backdropFilter = 'blur(0px)';
     panel.style.opacity = '0';
     panel.style.transform = 'scale(0.92) translateY(12px)';
 
     const raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        overlay.style.transition = 'opacity 0.25s ease, backdrop-filter 0.3s ease';
+        overlay.style.transition = 'opacity 0.25s ease';
         overlay.style.opacity = '1';
-        overlay.style.backdropFilter = 'blur(12px)';
         panel.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease';
         panel.style.opacity = '1';
         panel.style.transform = 'scale(1) translateY(0)';
@@ -44,9 +42,8 @@ export default function VideoLightbox({ src, title, poster, onClose }: VideoLigh
       onClose();
       return;
     }
-    overlay.style.transition = 'opacity 0.2s ease, backdrop-filter 0.2s ease';
+    overlay.style.transition = 'opacity 0.2s ease';
     overlay.style.opacity = '0';
-    overlay.style.backdropFilter = 'blur(0px)';
     panel.style.transition = 'transform 0.2s ease, opacity 0.18s ease';
     panel.style.opacity = '0';
     panel.style.transform = 'scale(0.95) translateY(8px)';
@@ -73,7 +70,7 @@ export default function VideoLightbox({ src, title, poster, onClose }: VideoLigh
     <div
       ref={overlayRef}
       onClick={handleClose}
-      className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center bg-slate-950/85 px-3 py-4 sm:px-6 sm:py-8"
+      className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center bg-slate-950/93 px-3 py-4 sm:px-6 sm:py-8"
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Video diperbesar'}

@@ -42,7 +42,6 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
     if (!overlay || !panel) return;
 
     overlay.style.opacity = '0';
-    overlay.style.backdropFilter = 'blur(0px)';
     panel.style.transform = 'scale(0.92) translateY(12px)';
     panel.style.opacity = '0';
     if (cap) {
@@ -52,9 +51,8 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
 
     const raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        overlay.style.transition = 'opacity 0.25s ease, backdrop-filter 0.3s ease';
+        overlay.style.transition = 'opacity 0.25s ease';
         overlay.style.opacity = '1';
-        overlay.style.backdropFilter = 'blur(12px)';
         panel.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease';
         panel.style.transform = 'scale(1) translateY(0)';
         panel.style.opacity = '1';
@@ -76,9 +74,8 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
       onClose();
       return;
     }
-    overlay.style.transition = 'opacity 0.2s ease, backdrop-filter 0.2s ease';
+    overlay.style.transition = 'opacity 0.2s ease';
     overlay.style.opacity = '0';
-    overlay.style.backdropFilter = 'blur(0px)';
     panel.style.transition = 'transform 0.2s ease, opacity 0.18s ease';
     panel.style.transform = 'scale(0.95) translateY(8px)';
     panel.style.opacity = '0';
@@ -105,7 +102,7 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
     <div
       ref={overlayRef}
       onClick={handleClose}
-      className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center bg-slate-950/80 px-3 py-4 sm:px-6 sm:py-8"
+      className="fixed inset-0 z-[9999] flex min-h-screen w-screen items-center justify-center bg-slate-950/93 px-3 py-4 sm:px-6 sm:py-8"
       role="dialog"
       aria-modal="true"
       aria-label={caption || `${source === 'instagram' ? 'Instagram' : 'TikTok'} post`}
