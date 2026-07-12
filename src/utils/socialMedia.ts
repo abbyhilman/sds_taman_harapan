@@ -56,7 +56,7 @@ const GALLERY_API_SLUG = "sds-taman-harapan";
 export async function fetchSocialPostsFromApi(): Promise<GalleryApiItem[]> {
   try {
     const response = await fetch(
-      `${GALLERY_API_BASE_URL}/api/gallery/${GALLERY_API_SLUG}?limit=50`
+      `${GALLERY_API_BASE_URL}/api/gallery/${GALLERY_API_SLUG}?limit=50&_=${Date.now()}`
     );
     
     if (!response.ok) {
