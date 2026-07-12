@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Play } from 'lucide-react';
 
@@ -105,8 +105,8 @@ export default function VideoLightbox({ src, title, poster, onClose }: VideoLigh
         </div>
 
         {title && (
-          <p className="mt-3 flex items-center gap-2 rounded-full bg-black/35 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-md">
-            <Play className="h-3.5 w-3.5" />
+          <p className="mt-3 flex items-center gap-2 rounded-xl bg-black/55 px-5 py-3 text-center text-sm font-medium text-white backdrop-blur-md border border-white/10 shadow-lg max-w-3xl leading-relaxed">
+            <Play className="h-3.5 w-3.5 shrink-0" />
             {title}
           </p>
         )}

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ZoomIn } from 'lucide-react';
 
@@ -116,7 +116,7 @@ export default function ImageLightbox({ src, alt = '', caption, onClose }: Image
         {caption && (
           <p
             ref={captionRef}
-            className="mt-3 max-w-3xl rounded-full bg-black/35 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-md"
+            className="mt-3 max-w-3xl rounded-xl bg-black/55 px-5 py-3 text-center text-sm font-medium text-white backdrop-blur-md border border-white/10 shadow-lg max-h-[120px] overflow-y-auto leading-relaxed"
             style={{ opacity: 0, transform: 'translateY(10px)' }}
           >
             {caption}

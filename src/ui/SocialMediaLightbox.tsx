@@ -197,7 +197,7 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
           {caption && (
             <p
               ref={captionRef}
-              className="max-w-3xl rounded-full bg-black/35 px-4 py-2 text-center text-sm font-medium text-white backdrop-blur-md"
+              className="max-w-3xl rounded-xl bg-black/55 px-5 py-3 text-center text-sm font-medium text-white backdrop-blur-md border border-white/10 shadow-lg max-h-[120px] overflow-y-auto leading-relaxed"
               style={{ opacity: 0, transform: 'translateY(10px)' }}
             >
               {caption}
