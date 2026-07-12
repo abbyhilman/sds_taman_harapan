@@ -160,7 +160,6 @@ export default function SocialMediaLightbox({ source, mediaUrl, thumbnailUrl, me
                     controls
                     playsInline
                     preload="metadata"
-                    crossOrigin="anonymous"
                     onPlay={() => setIsPlaying(true)}
                     onPause={() => setIsPlaying(false)}
                     onError={(e) => {
