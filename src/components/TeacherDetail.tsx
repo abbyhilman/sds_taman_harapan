@@ -9,7 +9,8 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
-import AppLoadingScreen from "../ui/AppLoadingScreen";
+import { TeacherProfileSkeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 
 interface Teacher {
   id: string;
@@ -117,7 +118,7 @@ export default function TeacherDetail() {
   }, [id, navigate]);
 
   if (loading) {
-    return <AppLoadingScreen label="Memuat data pengajar..." />;
+    return <TeacherProfileSkeleton />;
   }
 
   if (!teacher) {
@@ -140,10 +141,12 @@ export default function TeacherDetail() {
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden mb-8">
           <div className="bg-gradient-to-br from-cyan-500 to-blue-600 p-8 sm:p-12">
             <div className="flex flex-col sm:flex-row items-center gap-8">
-              <img
-                src={teacher.photo_url || getDefaultPhoto(teacher.position)}
+              <SafeImage
+                src={teacher.photo_url}
+                fallbackSrc={getDefaultPhoto(teacher.position)}
                 alt={teacher.full_name}
-                className="w-40 h-40 rounded-full object-cover border-4 border-white/30 shadow-2xl"
+                wrapperClassName="w-40 h-40 rounded-full border-4 border-white/30 shadow-2xl shrink-0"
+                loading="eager"
               />
               <div className="text-center sm:text-left text-white">
                 <h1 className="text-3xl sm:text-4xl font-bold mb-2">

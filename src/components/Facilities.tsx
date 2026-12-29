@@ -10,6 +10,7 @@ import {
   Building2,
 } from "lucide-react";
 import { GalleryCardSkeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 
 const iconMap: Record<number, any> = {
   0: AirVent,
@@ -72,13 +73,14 @@ export default function Facilities() {
                   className="group bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
                 >
                   <div className="relative h-48 overflow-hidden">
-                    <img
-                      src={
-                        facility.image_url ||
-                        "https://placehold.co/600x400?text=No+Image"
-                      }
+                    <SafeImage
+                      src={facility.image_url}
                       alt={facility.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" loading="lazy"
+                      wrapperClassName="w-full h-full"
+                      className="group-hover:scale-110 transition-transform duration-500"
+                      fallbackIcon={<Building2 className="h-12 w-12 text-slate-300" />}
+                      fallbackText="Foto fasilitas tidak tersedia"
+                      loading="lazy"
                     />
                     <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm p-3 rounded-xl">
                       <Icon className="h-6 w-6 text-orange-600" />

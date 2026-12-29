@@ -1,8 +1,9 @@
 ﻿import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Calendar, User } from "lucide-react";
+import { Calendar, User, Newspaper } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { formatDescription } from "../utils/formatDescription";
+import { SafeImage } from "../ui/SafeImage";
 
 interface NewsItem {
   id: string;
@@ -99,10 +100,13 @@ const NewsDetail: React.FC = () => {
         </button>
         <article className="bg-white rounded-lg shadow-lg overflow-hidden">
           <div className="relative h-96 overflow-hidden bg-slate-100">
-            <img
-              src={newsItem.thumbnail_url || "https://placehold.co/600x400?text=No+Image"}
+            <SafeImage
+              src={newsItem.thumbnail_url}
               alt={newsItem.title}
-              className="w-full h-full object-cover"
+              wrapperClassName="w-full h-full"
+              fallbackIcon={<Newspaper className="h-14 w-14 text-slate-300" />}
+              fallbackText="Gambar berita tidak tersedia"
+              loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
             <div className="absolute top-4 left-4 bg-white/85 px-3 py-1 rounded-full text-sm font-medium text-gray-700">

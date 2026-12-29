@@ -7,7 +7,8 @@ import {
   School,
   ChevronRight,
 } from "lucide-react";
-import NewsShimmer from "./NewsShimeer";
+import { TeacherCardSkeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 
 interface Teacher {
   id: string;
@@ -166,7 +167,11 @@ export default function Teachers() {
         </div>
 
         {loading ? (
-          <NewsShimmer />
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(3)].map((_, i) => (
+              <TeacherCardSkeleton key={i} />
+            ))}
+          </div>
         ) : (
           <>
             {/* Teacher Cards Grid */}
@@ -179,10 +184,11 @@ export default function Teachers() {
                 >
                   <div className="p-6 text-center">
                     <div className="relative inline-block mb-4">
-                      <img
-                        src={teacher.photo_url || getDefaultPhoto(teacher.position)}
+                      <SafeImage
+                        src={teacher.photo_url}
+                        fallbackSrc={getDefaultPhoto(teacher.position)}
                         alt={teacher.full_name}
-                        className="w-28 h-28 rounded-full object-cover border-4 border-cyan-100 group-hover:border-cyan-300 transition-colors"
+                        wrapperClassName="w-28 h-28 rounded-full border-4 border-cyan-100 group-hover:border-cyan-300 transition-colors"
                       />
                       <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs px-3 py-1 rounded-full whitespace-nowrap">
                         {positionLabels[teacher.position] || teacher.position}
@@ -406,10 +412,11 @@ function OrgChartCard({ teacher, color, onClick }: OrgChartCardProps) {
       onClick={onClick}
       className="group bg-white border-2 border-gray-200 hover:border-cyan-400 rounded-xl p-4 text-center transition-all duration-300 hover:shadow-lg cursor-pointer max-w-[200px]"
     >
-      <img
-        src={teacher.photo_url || getDefaultPhoto(teacher.position)}
+      <SafeImage
+        src={teacher.photo_url}
+        fallbackSrc={getDefaultPhoto(teacher.position)}
         alt={teacher.full_name}
-        className="w-16 h-16 rounded-full object-cover border-2 border-gray-200 group-hover:border-cyan-300 mx-auto mb-2 transition-colors"
+        wrapperClassName="w-16 h-16 rounded-full border-2 border-gray-200 group-hover:border-cyan-300 mx-auto mb-2 transition-colors"
       />
       <h5 className="text-sm font-semibold text-gray-900 mb-1 line-clamp-2">
         {teacher.full_name}

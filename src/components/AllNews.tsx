@@ -1,8 +1,9 @@
 ﻿import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Calendar, User } from "lucide-react";
+import { Calendar, User, Newspaper } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import NewsShimmer from "./NewsShimeer";
+import { NewsCardSkeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 
 interface NewsItem {
   id: string;
@@ -37,7 +38,19 @@ const AllNews: React.FC = () => {
     fetchNews();
   }, []);
 
-  if (loading) return <NewsShimmer />;
+  if (loading) {
+    return (
+      <section className="pt-28 pb-16 relative min-h-screen overflow-hidden bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <NewsCardSkeleton key={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="pt-28 pb-16 relative min-h-screen overflow-hidden">
@@ -63,7 +76,15 @@ const AllNews: React.FC = () => {
               {news.map((item) => (
                 <article key={item.id} className="overflow-hidden transition-transform duration-300 transform hover:-translate-y-1 hover:shadow-2xl rounded-xl bg-white">
                   <div className="relative h-44 sm:h-52 overflow-hidden bg-slate-100">
-                    <img src={item.thumbnail_url || "https://placehold.co/600x400?text=No+Image"} alt={item.title} className="w-full h-full object-cover transition-transform duration-700 hover:scale-110" loading="lazy" />
+                    <SafeImage
+                      src={item.thumbnail_url}
+                      alt={item.title}
+                      wrapperClassName="w-full h-full"
+                      className="transition-transform duration-700 hover:scale-110"
+                      fallbackIcon={<Newspaper className="h-12 w-12 text-slate-300" />}
+                      fallbackText="Gambar berita tidak tersedia"
+                      loading="lazy"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                     <div className="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded-full text-xs font-medium text-gray-700 flex items-center">
                       <Calendar className="h-3.5 w-3.5 mr-1 text-orange-600" />
