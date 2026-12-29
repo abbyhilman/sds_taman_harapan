@@ -71,7 +71,7 @@ export default function Prestasi() {
             <p className="text-lg text-white/95 leading-relaxed drop-shadow">
               SDS Taman Harapan terus berkomitmen menumbuhkan semangat kompetisi
               sehat dan membangun karakter unggul melalui prestasi di berbagai
-              bidang â€” akademik, olahraga, dan seni.
+              bidang — akademik, olahraga, dan seni.
             </p>
 
             {/* Daftar Prestasi dari Supabase */}
