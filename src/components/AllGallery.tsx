@@ -243,20 +243,26 @@ const AllGallery: React.FC = () => {
                 return (
                   <div
                     key={`video-${video.id}`}
-                    className="relative group overflow-hidden rounded-lg shadow-md cursor-pointer bg-white"
+                    className="relative group overflow-hidden rounded-lg shadow-md cursor-pointer bg-slate-900"
                     onClick={() => setSelectedItem(video)}
                   >
                     <video
                       src={video.video_url}
                       poster={getVideoThumbnail(video)}
+                      preload="metadata"
                       className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105"
                       muted
                       loop
                       playsInline
                     />
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-300" />
+                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/35 transition-colors duration-300" />
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-black/55 backdrop-blur-sm transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
+                        <Play className="h-7 w-7 text-white ml-0.5" fill="currentColor" aria-hidden="true" />
+                      </div>
+                    </div>
                     {video.title && (
-                      <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-2 text-sm">
+                      <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white p-2 text-sm">
                         {video.title}
                       </div>
                     )}
