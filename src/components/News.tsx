@@ -1,8 +1,9 @@
-﻿import { Calendar, ArrowRight, User } from "lucide-react";
+﻿import { Calendar, ArrowRight, User, Newspaper } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { NewsCardSkeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 
 interface NewsItem {
   id: string;
@@ -70,10 +71,12 @@ export default function News() {
                 className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
               >
                 <div className="relative h-64 overflow-hidden bg-slate-100">
-                  <img
-                    src={item.thumbnail_url || "https://placehold.co/600x400?text=No+Image"}
+                  <SafeImage
+                    src={item.thumbnail_url}
                     alt={item.title}
-                    className="w-full h-full object-cover"
+                    wrapperClassName="w-full h-full"
+                    fallbackIcon={<Newspaper className="h-12 w-12 text-slate-300" />}
+                    fallbackText="Gambar berita tidak tersedia"
                     loading="lazy"
                   />
                   <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full flex items-center space-x-2">

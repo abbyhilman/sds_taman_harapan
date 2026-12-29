@@ -2,11 +2,12 @@
 import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { SafeImage } from "../ui/SafeImage";
 
 export default function PPDB() {
   const navigate = useNavigate();
   const [backgroundImage, setBackgroundImage] = useState<string>(
-    "https://placehold.co/1920x1080"
+    "/images/bg_tamhar.png"
   );
   const [loading, setLoading] = useState(true);
 
@@ -35,10 +36,12 @@ export default function PPDB() {
   return (
     <section id="ppdb" className="relative overflow-hidden py-20 lg:py-32">
       <div className="absolute inset-0 z-0">
-        <img
+        <SafeImage
           src={backgroundImage}
+          fallbackSrc="/images/bg_tamhar.png"
           alt="Background PPDB"
-          className="h-full w-full object-cover opacity-80"
+          wrapperClassName="h-full w-full"
+          className="opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-blue-900/50 to-gray-900/70" />
       </div>

@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { SafeImage } from "../ui/SafeImage";
 
 interface HeroProps {
   setActiveSection: (section: string) => void;
@@ -56,8 +57,8 @@ export default function Hero({ setActiveSection }: HeroProps) {
     fetchPhotos();
   }, []);
 
-  const backgroundPhoto = photos.find((photo) => photo.title === "background")?.image_url || "https://placehold.co/1920x1080";
-  const heroImage = photos.find((photo) => photo.title === "welcome")?.image_url || "https://placehold.co/600x600";
+  const backgroundPhoto = photos.find((photo) => photo.title === "background")?.image_url || "/images/bg_tamhar.png";
+  const heroImage = photos.find((photo) => photo.title === "welcome")?.image_url || "/images/img_welcome.jpeg";
 
   if (loading) {
     return (
@@ -72,10 +73,13 @@ export default function Hero({ setActiveSection }: HeroProps) {
     <section id="home" className="pt-20 relative overflow-hidden min-h-[90vh] flex items-center bg-white">
       {/* Gambar Background dengan Overlay Gradien gelap untuk menjamin Readability Text 100% */}
       <div className="absolute inset-0 z-0">
-        <img
+        <SafeImage
           src={backgroundPhoto}
+          fallbackSrc="/images/bg_tamhar.png"
           alt="Background"
-          className="w-full h-full object-cover scale-105 transition-transform duration-1000"
+          loading="eager"
+          wrapperClassName="w-full h-full"
+          className="scale-105 transition-transform duration-1000"
         />
       </div>
 
@@ -120,10 +124,13 @@ export default function Hero({ setActiveSection }: HeroProps) {
           {/* Sisi Kanan: Gambar Utama dengan Border bersinar lembut */}
           <div className="relative hidden lg:block">
             <div className="relative aspect-square max-w-[450px] ml-auto rounded-3xl overflow-hidden shadow-2xl shadow-orange-500/5 border-[6px] border-white/10 backdrop-blur-md">
-              <img
+              <SafeImage
                 src={heroImage}
+                fallbackSrc="/images/img_welcome.jpeg"
                 alt="Siswa SDS Taman Harapan"
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                loading="eager"
+                wrapperClassName="w-full h-full"
+                className="transition-transform duration-700 hover:scale-105"
               />
               
             </div>

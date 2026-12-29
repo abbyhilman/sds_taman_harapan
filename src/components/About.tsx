@@ -2,6 +2,7 @@
 import { Target, Compass, User } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { Skeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 
 export default function About() {
   const [about, setAbout] = useState<any>(null);
@@ -90,10 +91,11 @@ export default function About() {
         <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
           <div className="relative">
             <div className="aspect-video rounded-2xl overflow-hidden shadow-xl">
-              <img
-                src={photo || "/images/img_guru_wanita.jpeg"}
+              <SafeImage
+                src={photo}
+                fallbackSrc="/images/img_guru_wanita.jpeg"
                 alt="Foto Sekolah"
-                className="w-full h-full object-cover"
+                wrapperClassName="w-full h-full"
                 loading="lazy"
               />
             </div>

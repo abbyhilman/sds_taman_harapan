@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { Instagram, Video, ExternalLink } from "lucide-react";
-import NewsShimmer from "./NewsShimeer";
+import { GalleryCardSkeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 import SocialMediaLightbox from "../ui/SocialMediaLightbox";
 import {
   fetchTiktokThumbnail,
@@ -73,7 +74,11 @@ export default function SocialMedia() {
   return (
     <>
       {loading ? (
-        <NewsShimmer />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {[...Array(3)].map((_, i) => (
+            <GalleryCardSkeleton key={i} />
+          ))}
+        </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {posts.map((post) => {
@@ -91,29 +96,19 @@ export default function SocialMedia() {
                 onClick={() => setSelectedPost(post)}
               >
                 <div className="relative h-64 bg-gradient-to-br from-pink-50 to-purple-50 overflow-hidden">
-                  {thumbnailSrc ? (
-                    <img
-                      src={thumbnailSrc}
-                      alt={post.caption || "Social media post"}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        if (fallbackCover && e.currentTarget.src !== new URL(fallbackCover, window.location.origin).href) {
-                          e.currentTarget.src = fallbackCover;
-                          return;
-                        }
-                        e.currentTarget.style.display = "none";
-                        const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-                        if (fallback) fallback.classList.remove("hidden");
-                      }}
-                    />
-                  ) : null}
-                  <div className={`${thumbnailSrc ? "hidden" : ""} absolute inset-0 flex items-center justify-center`}>
-                    {post.source === "instagram" ? (
-                      <Instagram className="h-20 w-20 text-pink-300 group-hover:text-pink-400 transition-colors" />
-                    ) : (
-                      <Video className="h-20 w-20 text-gray-300 group-hover:text-gray-400 transition-colors" />
-                    )}
-                  </div>
+                  <SafeImage
+                    src={thumbnailSrc}
+                    fallbackSrc={fallbackCover}
+                    alt={post.caption || "Social media post"}
+                    wrapperClassName="w-full h-full bg-gradient-to-br from-pink-50 to-purple-50"
+                    fallbackIcon={
+                      post.source === "instagram" ? (
+                        <Instagram className="h-20 w-20 text-pink-300 group-hover:text-pink-400 transition-colors" />
+                      ) : (
+                        <Video className="h-20 w-20 text-gray-300 group-hover:text-gray-400 transition-colors" />
+                      )
+                    }
+                  />
                   <div className="absolute top-4 left-4">
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-medium text-white ${

@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { ExternalLink, Play } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { ExternalLink, ImageOff, Play, RefreshCw } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { toast } from "../ui/toas";
 import ImageLightbox from "../ui/ImageLightbox";
 import VideoLightbox from "../ui/VideoLightbox";
 import SocialMediaLightbox from "../ui/SocialMediaLightbox";
-import NewsShimmer from "./NewsShimeer";
+import { GalleryCardSkeleton } from "../ui/Skeleton";
+import { SafeImage } from "../ui/SafeImage";
 import {
   fetchSocialPostsFromApi,
-  type GalleryApiItem,
 } from "../utils/socialMedia";
 
 interface PhotoItem {
@@ -59,6 +59,7 @@ const AllGallery: React.FC = () => {
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [socialPosts, setSocialPosts] = useState<SocialMediaPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<PhotoItem | VideoItem | null>(null);
   const [selectedSocialPost, setSelectedSocialPost] = useState<SocialMediaPost | null>(null);
   const [videoThumbnails, setVideoThumbnails] = useState<Record<string, string>>({});
@@ -100,44 +101,40 @@ const AllGallery: React.FC = () => {
     videoElement.load();
   };
 
-  useEffect(() => {
-    const fetchGallery = async () => {
-      setLoading(true);
-      try {
-        const [photosResult, videosResult] = await Promise.all([
-          supabase.from("gallery_photos").select("*").order("order_position", { ascending: true }),
-          supabase.from("gallery_videos").select("*").order("order_position", { ascending: true }),
-        ]);
+  const fetchGallery = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const [photosResult, videosResult] = await Promise.all([
+        supabase.from("gallery_photos").select("*").order("order_position", { ascending: true }),
+        supabase.from("gallery_videos").select("*").order("order_position", { ascending: true }),
+      ]);
 
-        if (photosResult.error) throw photosResult.error;
-        if (videosResult.error) throw videosResult.error;
+      if (photosResult.error) throw photosResult.error;
+      if (videosResult.error) throw videosResult.error;
 
-        setPhotos(photosResult.data || []);
-        setVideos(videosResult.data || []);
-        videosResult.data?.forEach((video) => generateVideoThumbnail(video));
+      setPhotos(photosResult.data || []);
+      setVideos(videosResult.data || []);
+      videosResult.data?.forEach((video) => generateVideoThumbnail(video));
 
       const socialItems = await fetchSocialPostsFromApi();
       setSocialPosts(socialItems);
-      
-      if (socialItems.length === 0) {
-        console.warn('⚠️ No social media posts found from API');
-      } else {
-        console.log(`✅ Loaded ${socialItems.length} social media posts`);
-      }
-      } catch (err) {
-        const error = err as Error;
-        toast({
-          title: "Error",
-          description: error.message,
-          variant: "destructive",
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchGallery();
+    } catch (err) {
+      const error = err as Error;
+      setFetchError("Gagal memuat galeri. Silakan coba lagi.");
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchGallery();
+  }, [fetchGallery]);
 
   const galleryItems: GalleryItem[] = [
     ...photos.map((photo) => ({
@@ -176,20 +173,34 @@ const AllGallery: React.FC = () => {
           Semua Galeri
         </h2>
         <div className="flex items-center mb-8 pl-4">
-          <span className="text-2xl font-semibold text-white mr-2">*</span>
           <span className="w-16 h-1 bg-orange-500 rounded-full"></span>
         </div>
 
-        {loading && <NewsShimmer />}
+        {loading && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {[...Array(8)].map((_, i) => (
+              <GalleryCardSkeleton key={i} />
+            ))}
+          </div>
+        )}
 
-        {!loading && galleryItems.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-12">
-            <img
-              src="https://placehold.co/600x400"
-              alt="No data available"
-              className="w-full max-w-md rounded-lg shadow-md mb-4"
-              loading="lazy"
-            />
+        {!loading && fetchError && galleryItems.length === 0 && (
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-white/95 p-10 text-center shadow-lg">
+            <ImageOff className="h-12 w-12 text-red-400 mb-3" />
+            <p className="text-gray-800 font-semibold mb-1">{fetchError}</p>
+            <p className="text-sm text-gray-500 mb-5">Periksa koneksi internet Anda lalu coba muat ulang.</p>
+            <button
+              onClick={fetchGallery}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-full transition-colors"
+            >
+              <RefreshCw className="h-4 w-4" /> Coba Lagi
+            </button>
+          </div>
+        )}
+
+        {!loading && !fetchError && galleryItems.length === 0 && (
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-white/95 p-12 text-center shadow-lg">
+            <ImageOff className="h-12 w-12 text-slate-300 mb-4" />
             <p className="text-gray-600 text-lg">
               Tidak ada foto atau video yang tersedia saat ini.
             </p>
@@ -208,10 +219,12 @@ const AllGallery: React.FC = () => {
                     className="relative group overflow-hidden rounded-lg shadow-md cursor-pointer bg-white"
                     onClick={() => setSelectedItem(photo)}
                   >
-                    <img
+                    <SafeImage
                       src={photo.image_url}
                       alt={photo.caption || "Gallery photo"}
-                      className="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105"
+                      wrapperClassName="w-full h-64"
+                      className="transition-transform duration-300 group-hover:scale-105"
+                      fallbackText="Foto gagal dimuat"
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity duration-300" />
@@ -262,22 +275,23 @@ const AllGallery: React.FC = () => {
                   onClick={() => setSelectedSocialPost(post)}
                 >
                   <div className="relative h-64 overflow-hidden bg-gradient-to-br from-pink-50 to-purple-50">
-                    {thumbnailSrc ? (
-                      <img
-                        src={thumbnailSrc}
-                        alt={post.caption || "Social media post"}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
-                        onError={(event) => {
-                          event.currentTarget.style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      // Fallback for videos without thumbnail
-                      <div className="w-full h-full flex items-center justify-center bg-gray-900">
-                        <Play className="h-12 w-12 text-white/60" fill="currentColor" />
-                      </div>
-                    )}
+                    <SafeImage
+                      src={thumbnailSrc}
+                      fallbackSrc={
+                        post.platform === "tiktok"
+                          ? "/images/tiktok-school-cover.png"
+                          : "/images/instagram-school-cover.png"
+                      }
+                      alt={post.caption || "Social media post"}
+                      wrapperClassName="w-full h-full"
+                      className="transition-transform duration-300 group-hover:scale-105"
+                      fallbackIcon={
+                        post.mediaType === "video" ? (
+                          <Play className="h-12 w-12 text-slate-400" fill="currentColor" />
+                        ) : undefined
+                      }
+                      loading="lazy"
+                    />
                     <div className="absolute top-4 left-4">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-medium text-white ${

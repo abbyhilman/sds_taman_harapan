@@ -153,7 +153,7 @@ export default function Header({
           </div>
 
           {/* Menu Desktop */}
-          <nav className="hidden md:flex items-center space-x-1">
+          <nav className="hidden md:flex items-center space-x-0.5 lg:space-x-1 shrink-0">
             {menuItems.map((item) =>
               item.dropdown ? (
                 <div
@@ -163,7 +163,7 @@ export default function Header({
                   onMouseLeave={() => setOpenDropdown(null)}
                 >
                   <button
-                    className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
+                    className={`flex items-center gap-1 px-2.5 lg:px-3.5 xl:px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-300 ${
                       activeSection === item.id || item.dropdown.some((d) => d.id === activeSection)
                         ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/10 hover:shadow-lg hover:shadow-orange-500/20 scale-[1.03]"
                         : isHeaderSolid
@@ -194,7 +194,7 @@ export default function Header({
                 <button
                   key={item.id}
                   onClick={() => goToSection(item.id)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
+                  className={`px-2.5 lg:px-3.5 xl:px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-300 ${
                     activeSection === item.id
                       ? "bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/10 hover:shadow-lg hover:shadow-orange-500/20 scale-[1.03]"
                       : isHeaderSolid
@@ -209,7 +209,7 @@ export default function Header({
             {/* CTA Button Pendaftaran */}
             <a
               href="/ppdb"
-              className="ml-2 px-6 py-2.5 rounded-full text-sm font-bold bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg hover:shadow-xl hover:scale-105 transition-all"
+              className="ml-1.5 lg:ml-2 px-4 lg:px-5 xl:px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap shrink-0 bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg hover:shadow-xl hover:scale-105 transition-all"
             >
               Pendaftaran
             </a>

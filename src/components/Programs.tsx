@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useState, useEffect } from "react";
 import ImageLightbox from "../ui/ImageLightbox";
+import { SafeImage } from "../ui/SafeImage";
 import { supabase } from "../lib/supabase";
 
 export default function Programs() {
@@ -141,10 +142,13 @@ export default function Programs() {
                         className="relative group cursor-pointer rounded-xl overflow-hidden shadow-lg hover:scale-105 transition-transform"
                         onClick={() => setSelectedImage(img.image_url)}
                       >
-                        <img
+                        <SafeImage
                           src={img.image_url}
                           alt={`Kegiatan ${i + 1}`}
-                          className="w-full h-48 object-cover group-hover:opacity-90" loading="lazy"
+                          wrapperClassName="w-full h-48"
+                          className="group-hover:opacity-90"
+                          fallbackText="Foto tidak tersedia"
+                          loading="lazy"
                         />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
                       </div>

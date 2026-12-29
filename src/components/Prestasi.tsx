@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Trophy, Star } from "lucide-react";
 import ImageLightbox from "../ui/ImageLightbox";
+import { SafeImage } from "../ui/SafeImage";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
@@ -27,7 +28,7 @@ export default function Prestasi() {
         .select("*")
         .order("year", { ascending: false });
       if (error) {
-        console.error("âŒ Error fetching achievements:", error);
+        console.error("Error fetching achievements:", error);
       } else {
         setAchievements(data || []);
       }
@@ -109,7 +110,7 @@ export default function Prestasi() {
                 onClick={() => navigate("/all-prestasi")}
                 className="mt-6 inline-flex items-center bg-orange-500 hover:bg-orange-600 text-white font-medium px-6 py-2 rounded-full shadow-md transition-colors duration-200"
               >
-                Lihat Semua Prestasi â†’
+                Lihat Semua Prestasi →
               </button>
             )}
           </div>
@@ -122,13 +123,13 @@ export default function Prestasi() {
                 achievements[0]?.image_url && openImage(achievements[0].image_url)
               }
             >
-              <img
-                src={
-                  achievements[0]?.image_url ||
-                  "/images/img_prestasi_satu.jpeg"
-                }
+              <SafeImage
+                src={achievements[0]?.image_url}
+                fallbackSrc="/images/img_prestasi_satu.jpeg"
                 alt={achievements[0]?.title || "Prestasi Utama"}
-                className="w-full h-full object-cover" loading="lazy"
+                wrapperClassName="w-full h-full"
+                fallbackIcon={<Trophy className="h-12 w-12 text-slate-300" />}
+                loading="lazy"
               />
             </div>
 
@@ -140,10 +141,12 @@ export default function Prestasi() {
                   className="w-32 sm:w-36 md:w-40 h-32 sm:h-36 md:h-40 rounded-2xl overflow-hidden shadow-xl border-4 border-white/20 cursor-pointer hover:scale-105 transition-transform"
                   onClick={() => openImage(item.image_url)}
                 >
-                  <img
+                  <SafeImage
                     src={item.image_url}
                     alt={item.title}
-                    className="w-full h-full object-cover" loading="lazy"
+                    wrapperClassName="w-full h-full"
+                    fallbackIcon={<Trophy className="h-8 w-8 text-slate-300" />}
+                    loading="lazy"
                   />
                 </div>
               ))}
@@ -157,10 +160,12 @@ export default function Prestasi() {
                   className="w-32 h-32 rounded-xl overflow-hidden shadow-lg border-4 border-white/20 cursor-pointer hover:scale-105 transition-transform"
                   onClick={() => openImage(item.image_url)}
                 >
-                  <img
+                  <SafeImage
                     src={item.image_url}
                     alt={item.title}
-                    className="w-full h-full object-cover" loading="lazy"
+                    wrapperClassName="w-full h-full"
+                    fallbackIcon={<Trophy className="h-8 w-8 text-slate-300" />}
+                    loading="lazy"
                   />
                 </div>
               ))}

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Trophy } from "lucide-react";
 import ImageLightbox from "../ui/ImageLightbox";
+import { SafeImage } from "../ui/SafeImage";
 import { supabase } from "../lib/supabase";
 
 interface Achievement {
@@ -78,10 +79,13 @@ export default function AllPrestasi() {
                 onClick={() => setSelectedImage(item)}
               >
                 <div className="aspect-video overflow-hidden">
-                  <img
+                  <SafeImage
                     src={item.image_url}
                     alt={item.title}
-                    className="w-full h-full object-cover" loading="lazy"
+                    wrapperClassName="w-full h-full"
+                    fallbackIcon={<Trophy className="h-10 w-10 text-slate-300" />}
+                    fallbackText="Foto tidak tersedia"
+                    loading="lazy"
                   />
                 </div>
                 <div className="p-5 text-white">
