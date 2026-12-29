@@ -87,8 +87,8 @@ export default function Hero({ setActiveSection }: HeroProps) {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="max-w-2xl space-y-8 rounded-[2rem] border border-white/20 bg-black/20 p-6 shadow-2xl shadow-black/20 backdrop-blur-[2px] sm:p-8">
             {/* Tag Lokasi dengan transisi micro-interaction */}
-            <div className="inline-flex items-center space-x-2 rounded-full border border-white/40 bg-white/80 px-4 py-2 shadow-lg backdrop-blur-sm transition-all duration-300 hover:border-orange-500/40">
-              <MapPin className="h-4 w-4 text-orange-400 animate-bounce" />
+            <div className="inline-flex items-center space-x-2 rounded-full border border-white/60 bg-white/95 px-4 py-2 shadow-lg transition-colors duration-300 hover:border-orange-500/40">
+              <MapPin className="h-4 w-4 shrink-0 text-orange-500" aria-hidden="true" />
               <span className="text-sm font-semibold text-slate-800">Warakas, Jakarta Utara</span>
             </div>
 
